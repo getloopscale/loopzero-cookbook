@@ -1,0 +1,9 @@
+{
+  "title": "Four ways to read a web page",
+  "summary": "Raw fetch, Readability and two Firecrawl modes measured on 20 sites, and a read_page tool that pays for Firecrawl only when the free fetch comes back short.",
+  "tags": ["web-fetch", "firecrawl", "readability", "ssrf"],
+  "published": "2026-12-21",
+  "series": { "id": "building-agents", "part": 2 },
+  "env": ["FIRECRAWL_API_KEY", "OPENROUTER_API_KEY"],
+  "articles": []
+}
