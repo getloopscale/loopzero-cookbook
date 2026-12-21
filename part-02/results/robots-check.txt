@@ -1,0 +1,21 @@
+# robots.txt check run at 2026-12-21T12:42:44.982976+00:00 with urllib.robotparser for user agents * and FirecrawlAgent
+https://en.wikipedia.org/wiki/Web_scraping True True
+https://developer.mozilla.org/en-US/docs/Web/JavaScript True True
+https://news.ycombinator.com/ True True
+https://docs.python.org/3/tutorial/index.html True True
+https://react.dev/learn True True
+https://nodejs.org/en True True
+https://go.dev/doc/ True True
+https://huggingface.co/models True True
+https://ollama.com/library True True
+https://supabase.com/ True True
+https://www.producthunt.com/ True True
+https://linear.app/ True True
+https://www.notion.com/ True True
+https://www.figma.com/ True True
+https://vercel.com/ True True
+https://openrouter.ai/models True True
+https://mastra.ai/ True True
+https://www.airbnb.com/ True True
+https://discord.com/ True True
+https://www.postman.com/ True True

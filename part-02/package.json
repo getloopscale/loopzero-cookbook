@@ -1,0 +1,19 @@
+{
+  "name": "web-tools-experiment",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@mozilla/readability": "0.6.0",
+    "@types/node": "22.19.3",
+    "linkedom": "0.18.15",
+    "loopzero": "0.18.0",
+    "loopzero-agents": "0.13.0",
+    "loopzero-sdk-tools": "0.9.0",
+    "turndown": "7.2.5",
+    "typescript": "5.9.3",
+    "zod": "4.4.3"
+  },
+  "devDependencies": {
+    "tsx": "4.23.16"
+  }
+}

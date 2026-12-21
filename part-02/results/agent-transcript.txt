@@ -1,0 +1,8 @@
+$ npx tsx agent.ts "Compare what https://supabase.com/ and https://go.dev/doc/ say they offer, in two sentences each."
+> read_page {"url":"https://supabase.com/"}
+> read_page {"url":"https://go.dev/doc/"}
+  https://go.dev/doc/ via fetch, 14767 chars
+  https://supabase.com/ via firecrawl, 6725 chars
+**Supabase (https://supabase.com/)** — The Supabase homepage says every project is a full Postgres database with built-in Authentication secured by Row Level Security, plus Edge Functions, Storage, Realtime, Vector embeddings, and instant REST Data APIs (https://supabase.com/). It also describes a dashboard for managing the app and database without leaving the dashboard, production-ready project templates, and open-source code that can be read, contributed to, and self-hosted (https://supabase.com/).
+
+**Go documentation (https://go.dev/doc/)** — The Go documentation page describes the Go programming language as an open-source project that is expressive, concise, clean, efficient, fast, statically typed, compiled, and garbage-collected, and it offers getting-started tutorials, an interactive tour, Effective Go, and the language specification (https://go.dev/doc/). It covers developing and publishing modules, accessing and managing relational databases via `database/sql`, and tooling topics such as the `go` command, editor plugins/IDEs, GDB debugging, fuzzing, coverage, and profile-guided optimization, with links to package documentation (https://go.dev/pkg/).

@@ -1,0 +1,5 @@
+$ npx tsx four-calls.ts
+raw HTML         388106 chars 200
+Readability      643 chars 200
+Firecrawl page   22141 chars 200
+Firecrawl main   6725 chars 200

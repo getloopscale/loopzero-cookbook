@@ -1,0 +1,26 @@
+$ cd example && npx tsx ../agent.ts "fix the failing test"
+
+> Bash {"command":"ls -la && cat package.json 2>/dev/null || true"}
+
+Run this shell command? [y/N] y
+
+> Bash {"command":"cat sum.js sum.js.bak sum.test.js"}
+
+Run this shell command? [y/N] y
+
+> Bash {"command":"node --test 2>&1 | head -40"}
+
+Run this shell command? [y/N] y
+
+> Edit {"path":"sum.js","old_string":"  for (let i = 1; i < numbers.length; i++) total += numbers[i]","new_string":"  for (let i = 0; i < numbers.length; i++) total += numbers[i]"}
+
+Apply this edit? [y/N] y
+
+> Bash {"command":"node --test 2>&1 | tail -12"}
+
+Run this shell command? [y/N] y
+Fixed the failing test. The `sum` function was starting its loop at index `1`, skipping the first number (e.g., `sum([1,2,3])` returned `5` instead of `6`). Changed the loop to start at index `0`.
+
+**Change:** `for (let i = 1; ...` → `for (let i = 0; ...` in `sum.js`
+
+Test now passes: `sum([1, 2, 3]) === 6`.
