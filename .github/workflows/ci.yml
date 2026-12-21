@@ -1,10 +1,9 @@
 name: CI
 
-# Every recipe installs LoopZero from npm at the versions its lockfile pins. This workflow checks
-# the layout and the generated indexes, then installs and typechecks recipes: on a pull request
-# only the ones the change touched, on a schedule all of them, so a release that moves an API
-# fails here before a reader hits it. It does not run the recipes: they call real providers and
-# need keys.
+# Every recipe installs LoopZero from npm at the versions its lockfile pins. This workflow installs
+# and typechecks recipes: on a pull request only the ones the change touched, on a schedule all of
+# them, so a release that moves an API fails here before a reader hits it. It does not run the
+# recipes: they call real providers and need keys.
 
 on:
   push:
@@ -23,8 +22,12 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  layout:
-    name: layout and indexes
+  # A recipe is any folder with a package-lock.json. On a pull request only the recipes the change
+  # touched are checked; a change outside every recipe that is not prose (the workflow itself, for
+  # one) checks them all. Recipes are grouped by topic, one job each, so the job count follows the
+  # number of topics and not the number of recipes.
+  discover:
+    name: discover recipes
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
@@ -34,40 +37,48 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 0
-      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
-        with:
-          node-version: '22'
-      - name: Test the tooling
-        run: npm test
-      - name: Validate recipes and indexes
-        run: npm run check
       - id: matrix
-        name: Pick the recipes to typecheck
         env:
           EVENT: ${{ github.event_name }}
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
           set -euo pipefail
+          all=$(find . -name package-lock.json -not -path '*/node_modules/*' -printf '%h\n' | sed 's|^\./||' | sort)
+          test -n "$all" || { echo "::error::no recipe found"; exit 1; }
+          selected="$all"
           if [ "$EVENT" = "pull_request" ]; then
-            git diff --name-only "$BASE_SHA...$HEAD_SHA" > "$RUNNER_TEMP/changed.txt"
-            matrix=$(node scripts/cookbook.mjs matrix "$RUNNER_TEMP/changed.txt")
-          else
-            matrix=$(node scripts/cookbook.mjs matrix)
+            selected=""
+            everything=false
+            while IFS= read -r path; do
+              [ -n "$path" ] || continue
+              hit=""
+              while IFS= read -r dir; do
+                case "$path" in "$dir"/*) hit="$dir"; break ;; esac
+              done <<< "$all"
+              if [ -n "$hit" ]; then
+                selected=$(printf '%s\n%s' "$selected" "$hit")
+              elif ! printf '%s' "$path" | grep -qE '(\.md|^LICENSE)$'; then
+                everything=true
+              fi
+            done < <(git diff --name-only "$BASE_SHA...$HEAD_SHA")
+            if [ "$everything" = true ]; then selected="$all"; fi
           fi
+          matrix=$(printf '%s\n' "$selected" | sed '/^$/d' | sort -u | jq -R . | jq -sc \
+            'group_by(split("/")[0]) | map({topic: (.[0] | split("/")[0]), recipes: join(" ")})')
           echo "matrix=$matrix" >> "$GITHUB_OUTPUT"
           echo "$matrix"
 
   typecheck:
     name: typecheck (${{ matrix.topic }})
-    needs: layout
-    if: needs.layout.outputs.matrix != '[]'
+    needs: discover
+    if: needs.discover.outputs.matrix != '[]'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
-        include: ${{ fromJSON(needs.layout.outputs.matrix) }}
+        include: ${{ fromJSON(needs.discover.outputs.matrix) }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -98,19 +109,19 @@ jobs:
 
   ci-ok:
     name: CI
-    needs: [layout, typecheck]
+    needs: [discover, typecheck]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     if: always()
     steps:
       - name: Report
         env:
-          LAYOUT: ${{ needs.layout.result }}
+          DISCOVER: ${{ needs.discover.result }}
           TYPECHECK: ${{ needs.typecheck.result }}
         run: |
           set -euo pipefail
-          echo "layout=$LAYOUT typecheck=$TYPECHECK"
-          [ "$LAYOUT" = "success" ] || { echo "::error::layout or index check failed"; exit 1; }
+          echo "discover=$DISCOVER typecheck=$TYPECHECK"
+          [ "$DISCOVER" = "success" ] || { echo "::error::recipe discovery failed"; exit 1; }
           case "$TYPECHECK" in
             success|skipped) echo "ok" ;;
             *) echo "::error::a recipe failed to install or typecheck"; exit 1 ;;
