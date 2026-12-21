@@ -1,5 +1,5 @@
 {
-  "name": "building-agents-01-coding-agent",
+  "name": "coding-agent-in-one-file",
   "private": true,
   "type": "module",
   "scripts": {

@@ -1,4 +1,4 @@
-# 02. Four ways to read a web page
+# Four ways to read a web page
 
 Files:
 
