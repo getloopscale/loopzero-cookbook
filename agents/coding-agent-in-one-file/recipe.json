@@ -1,0 +1,11 @@
+{
+  "title": "A coding agent in one TypeScript file",
+  "summary": "A terminal coding agent with file and shell tools that asks before every edit and command.",
+  "tags": ["coding-agent", "approvals", "openrouter"],
+  "published": "2026-12-20",
+  "series": { "id": "building-agents", "part": 1 },
+  "env": ["OPENROUTER_API_KEY"],
+  "articles": [
+    { "channel": "devto", "url": "https://dev.to/getloopscale/build-a-coding-agent-in-one-typescript-file-43if" }
+  ]
+}

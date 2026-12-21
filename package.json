@@ -1,0 +1,11 @@
+{
+  "name": "loopzero-cookbook",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.19.0" },
+  "scripts": {
+    "check": "node scripts/cookbook.mjs check",
+    "index": "node scripts/cookbook.mjs write",
+    "test": "node --test scripts/cookbook.test.mjs"
+  }
+}
