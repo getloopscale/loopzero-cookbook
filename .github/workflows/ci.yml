@@ -1,0 +1,81 @@
+name: CI
+
+# Every lesson installs LoopZero from npm at the versions its lockfile pins. This workflow proves
+# each lesson still installs and typechecks, so a release that moves an API fails here before a
+# reader hits it. It does not run the lessons: they call real providers and need keys.
+
+on:
+  push:
+    branches: [develop, main]
+  pull_request:
+    branches: [develop, main]
+  schedule:
+    - cron: '0 6 * * 1' # Mondays, 06:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # The lesson list is derived from what is on disk: every folder holding a package-lock.json.
+  discover:
+    name: discover lessons
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      lessons: ${{ steps.list.outputs.lessons }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: list
+        run: |
+          set -euo pipefail
+          dirs=$(find . -name package-lock.json -not -path '*/node_modules/*' -printf '%h\n' | sed 's|^\./||' | sort)
+          test -n "$dirs" || { echo "::error::no lesson found"; exit 1; }
+          echo "lessons=$(printf '%s\n' "$dirs" | jq -R . | jq -sc .)" >> "$GITHUB_OUTPUT"
+
+  typecheck:
+    name: typecheck (${{ matrix.lesson }})
+    needs: discover
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        lesson: ${{ fromJSON(needs.discover.outputs.lessons) }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: '22'
+      - name: Install the locked tree
+        working-directory: ${{ matrix.lesson }}
+        run: npm ci --no-audit --no-fund
+      - name: Typecheck
+        working-directory: ${{ matrix.lesson }}
+        run: npm run typecheck
+
+  ci-ok:
+    name: CI
+    needs: [discover, typecheck]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    if: always()
+    steps:
+      - name: Report
+        env:
+          RESULTS: ${{ toJSON(needs) }}
+        run: |
+          set -euo pipefail
+          echo "$RESULTS"
+          if echo "$RESULTS" | grep -qE '"result": *"(failure|cancelled)"'; then
+            echo "::error::a lesson failed to install or typecheck"
+            exit 1
+          fi
