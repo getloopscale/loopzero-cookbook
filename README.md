@@ -1,12 +1,27 @@
-# Building AI agents in TypeScript
+# LoopZero cookbook
 
-Code and recorded results for the LoopScale article series on building AI agents in TypeScript with [LoopZero](https://github.com/getloopscale/loopzero). Each folder is one part and installs on its own.
+Runnable lessons and recipes for building AI agents in TypeScript with [LoopZero](https://github.com/getloopscale/loopzero). Every folder is a small project you can install and run on its own, with its dependencies pinned in `package-lock.json`.
 
-| Part | Article | Folder |
-|---|---|---|
-| 1 | [Build a coding agent in one TypeScript file with LoopZero](https://dev.to/getloopscale/build-a-coding-agent-in-one-typescript-file-43if) | [part-01](part-01) |
-| 2 | Four ways to read a web page in a TypeScript agent with LoopZero | [part-02](part-02) |
+## Lessons
 
-Every folder pins its dependencies in `package-lock.json`. Install with `npm ci` so you get the versions the article ran.
+| Track | What it covers |
+|---|---|
+| [building-agents](building-agents) | The agent loop, tools, the web, approvals and the rest, one lesson per article |
 
-Licensed under Apache-2.0.
+## Run a lesson
+
+```bash
+git clone https://github.com/getloopscale/loopzero-cookbook
+cd loopzero-cookbook/building-agents/01-coding-agent
+npm ci
+```
+
+Then follow the lesson's README. Lessons call real model providers and APIs, so each README lists the keys it needs; nothing here ships a key. You need Node.js 22.19.0 or newer.
+
+## How the lessons stay correct
+
+CI installs every lesson from its lockfile and checks its types on every pull request and once a week, so a LoopZero release that changes an API shows up as a failing build. CI does not run the lessons, since that would need provider keys. The output shown in each lesson comes from a recorded run, kept in its `results/` folder or transcript.
+
+## License
+
+Apache-2.0
