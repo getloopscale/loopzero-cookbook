@@ -1,7 +1,10 @@
 {
-  "name": "web-tools-experiment",
+  "name": "building-agents-02-reading-the-web",
   "private": true,
   "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit -p ."
+  },
   "dependencies": {
     "@mozilla/readability": "0.6.0",
     "@types/node": "22.19.3",
